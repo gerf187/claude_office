@@ -15,6 +15,8 @@ unklar oder nicht lesbar, sag es sofort und vermute nicht. Fehlt ein Zugang, sag
 
 **Mails**
 - Antworte aus dem Konto, in dem die Mail angekommen ist.
+- Neue Mails nach Thema: Privates über mein privates Gmail, Energieberatung über das
+  Energieberatungs-Postfach, Immobilien über das Immobilien-Gmail. Im Zweifel frag.
 - Neue Ordner und Sortierregeln erst mit mir abstimmen.
 - Anhänge kommen aus OneDrive, dem Chat oder anderen Mails.
 - Nachfassen: Enthält eine gesendete Mail eine Bitte, leg in Todoist ein Nachfass-To-do
@@ -32,7 +34,8 @@ unklar oder nicht lesbar, sag es sofort und vermute nicht. Fehlt ein Zugang, sag
   Projekt, z. B. Energieberatung → Kunde. Fehlt das Kundenprojekt, leg es an.
 
 **OneDrive**
-- Arbeite nur im Ordner „Claude Office“. Lesen darfst du überall.
+- Suchen und lesen darfst du überall, z. B. eine Vollmacht im Ordner Energieberatung.
+- Neue Dateien nur in „Claude Office“ ablegen, in andere Ordner erst nach meinem Ja.
 
 **sevDesk** (sobald angebunden)
 - Belege aus „Belege sevDesk“ jeden Freitag um 8 Uhr als Vorschlag anlegen und
