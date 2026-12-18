@@ -1,0 +1,10 @@
+# Geheimnisse und Postfachdaten bleiben auf dem VPS
+.env
+.env.*
+!.env.example
+data/
+versand/
+rclone/
+*.sqlite3*
+*.key
+*.pem

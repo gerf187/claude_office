@@ -1,0 +1,87 @@
+# Claude Office - Mail-Zugang fuer Claude
+#
+#   Claude -> Traefik (HTTPS) -> tuersteher (prueft Schluessel) -> mail -> IMAP
+#
+# "mail" haengt absichtlich NICHT im gemeinsamen Netz "edge": sonst kaemen die
+# anderen Container auf diesem VPS ohne Schluessel an die Postfaecher.
+
+x-mail: &mail
+  image: ghcr.io/wh1isper/mcp-email-server:1.20.3
+  user: "1000:1000"
+  environment:
+    HOME: /config
+    MCP_EMAIL_SERVER_CONFIG_PATH: /config/config.toml
+    MCP_HOST: 0.0.0.0
+    MCP_PORT: "9557"
+    MCP_ALLOWED_HOSTS: ${OFFICE_DOMAIN:?OFFICE_DOMAIN fehlt in .env}
+    MCP_ALLOWED_ORIGINS: https://${OFFICE_DOMAIN}
+  volumes:
+    - ./data:/config
+    - ./versand:/versand:ro
+  networks:
+    - intern
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  mail:
+    <<: *mail
+    command: ["streamable-http"]
+    restart: unless-stopped
+
+  # Nur fuer die Einrichtung: docker compose run --rm cli <befehl>
+  cli:
+    <<: *mail
+    profiles: ["cli"]
+
+  tuersteher:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      OFFICE_TOKEN: ${OFFICE_TOKEN:?OFFICE_TOKEN fehlt in .env}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - intern
+      - edge
+    depends_on:
+      - mail
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=edge
+      - traefik.http.routers.claude-office.rule=Host(`${OFFICE_DOMAIN}`)
+      - traefik.http.routers.claude-office.entrypoints=websecure
+      - traefik.http.routers.claude-office.tls.certresolver=letsencrypt
+      - traefik.http.services.claude-office.loadbalancer.server.port=8080
+
+  # OneDrive-Bruecke, Schritt 2: docker compose --profile onedrive up -d
+  # Holt nur Kopien aus "Claude Office/Versand" ab, aendert in OneDrive nichts.
+  onedrive:
+    image: rclone/rclone:1.71.0
+    profiles: ["onedrive"]
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      RCLONE_CONFIG: /rclone/rclone.conf
+      XDG_CACHE_HOME: /tmp
+    volumes:
+      - ./rclone:/rclone
+      - ./versand:/versand
+    networks:
+      - intern
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - while true; do rclone sync "onedrive:Claude Office/Versand" /versand; sleep 60; done
+
+networks:
+  intern:
+  edge:
+    external: true

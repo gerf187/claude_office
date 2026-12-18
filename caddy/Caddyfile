@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+}
+
+# Laesst nur Anfragen mit dem richtigen Schluessel zum Mail-Server durch.
+:8080 {
+	@erlaubt {
+		path /mcp
+		header Authorization "Bearer {$OFFICE_TOKEN}"
+	}
+
+	handle @erlaubt {
+		reverse_proxy mail:9557 {
+			flush_interval -1
+			header_up -Authorization
+		}
+	}
+
+	handle {
+		respond 401
+	}
+}
