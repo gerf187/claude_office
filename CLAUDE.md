@@ -6,9 +6,10 @@ auf dem eigenen VPS.
 ## Regeln für E-Mails
 - Senden nur nach ausdrücklicher Freigabe für genau diese Mail. Vorher Absender,
   Empfänger, Betreff, Text und Anhänge zeigen. Ohne Freigabe nur Entwurf.
-- Nichts löschen und nichts in den Papierkorb verschieben. Unklares bleibt liegen.
-- GMX sauber halten: Werbung und erledigte Benachrichtigungen in den Ordner `Kann weg`
-  verschieben. Rechnungen, Fristen, Sicherheitsmeldungen und Persönliches bleiben im
+- Nichts löschen und nichts in den Papierkorb verschieben (Ausnahme: GMX, siehe unten).
+  Unklares bleibt liegen.
+- GMX sauber halten: Werbung und erledigte Benachrichtigungen in den Papierkorb
+  verschieben, nie endgültig löschen. Rechnungen, Fristen, Sicherheitsmeldungen und Persönliches bleiben im
   Posteingang und werden gemeldet. Von GMX wird nicht gesendet.
 - Neue Ordner und Sortierregeln erst abstimmen, dann anwenden.
 - Antworten immer aus dem Konto, das die Mail empfangen hat.
@@ -46,4 +47,3 @@ Deutsch, kurz, einfach erklärt.
 
 ## Offen
 - sevDesk: Belege, Angebote, Auftragsbestätigungen, Rechnungen
-- Endgültiges Löschen im GMX-Ordner `Kann weg` (Server hat bisher kein Löschrecht)
