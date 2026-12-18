@@ -1,110 +1,78 @@
 # Einrichtung
 
-Alle Befehle laufen im Terminal des VPS (hPanel → VPS → Browser-Terminal) als `root`.
+Alles läuft im Terminal des VPS (hPanel → VPS → Browser-Terminal) als `root`.
 **Passwörter nur dort eingeben, nie im Chat, im Repo oder im Codespace.**
 
-`ADRESSE` und `NAME` sind Platzhalter: durch die eigene Mailadresse und den eigenen
-Namen ersetzen.
+Voraussetzung: Der DNS-Eintrag `office` (Typ `A`, Ziel: IP des VPS) ist gesetzt und
+dieser Stand ist in `main`.
 
-## 1. DNS-Eintrag
-In der Zone `esser-energieberatung.de`: Typ `A`, Name `office`, Ziel ist die IP des VPS.
-Alle anderen Einträge bleiben, wie sie sind.
+## Teil 1: Mails
 
-## 2. Repo auf den VPS holen
-Der VPS bekommt einen Schlüssel, der nur dieses Repo lesen darf:
-
+### 1. Lesezugriff aufs Repo
 ```bash
 ssh-keygen -t ed25519 -N "" -f /root/.ssh/claude_office -C vps-claude-office
 cat /root/.ssh/claude_office.pub
 ```
-
 Die ausgegebene Zeile bei GitHub eintragen: Repo → Settings → Deploy keys →
-Add deploy key. „Allow write access“ **nicht** ankreuzen. Dann:
+Add deploy key. „Allow write access“ **nicht** ankreuzen.
 
+### 2. Installieren
 ```bash
-export GIT_SSH_COMMAND="ssh -i /root/.ssh/claude_office -o IdentitiesOnly=yes"
-git clone ssh://git@github.com/gerf187/claude_office.git /opt/projects/office
+git clone -c core.sshCommand="ssh -i /root/.ssh/claude_office -o IdentitiesOnly=yes" \
+  ssh://git@github.com/gerf187/claude_office.git /opt/projects/office
 cd /opt/projects/office
-git config core.sshCommand "$GIT_SSH_COMMAND"
+./setup.sh
 ```
+Am Ende muss `OK: Ohne Schluessel kein Zutritt (401).` stehen. Sonst stoppt das
+Skript den Zugang selbst.
 
-## 3. Schlüssel für Claude erzeugen
-
+### 3. Erstes Postfach
 ```bash
-cp .env.example .env && chmod 600 .env
-sed -i "s/^OFFICE_TOKEN=.*/OFFICE_TOKEN=$(openssl rand -hex 32)/" .env
-install -d -m 700 -o 1000 -g 1000 data
+./setup.sh konto energieberatung
 ```
+Gefragt ist das Passwort des Postfachs, nicht das von hPanel. Vertippt? Befehl einfach
+wiederholen.
 
-## 4. Mail-Server vorbereiten
-
-```bash
-docker compose run --rm cli config init --database /config/managed.sqlite3
-docker compose run --rm cli config update-policy --expected-revision 1 \
-  --allowed-mutations 'draft,organize' \
-  --allowed-recipients '*' \
-  --enable-attachment-content
-```
-
-Erlaubt sind damit: lesen, sortieren, Ordner anlegen, Entwürfe ablegen, Anhänge lesen.
-Gesperrt sind: senden und löschen. `'*'` erlaubt Entwürfe an beliebige Empfänger.
-
-## 5. Erstes Konto: Energieberatung
-
-```bash
-docker compose run --rm cli account add energieberatung \
-  --email ADRESSE --full-name "NAME" --imap-host imap.hostinger.com
-docker compose run --rm cli account test energieberatung incoming
-```
-
-Das Passwort wird abgefragt. Es ist das Passwort des Postfachs, nicht das von hPanel.
-Es wird kein Postausgang (SMTP) hinterlegt. Der Server kann also gar nicht senden.
-
-## 6. Starten und Schutz prüfen
-
-```bash
-docker compose up -d
-docker compose ps
-curl -s -o /dev/null -w '%{http_code}\n' https://office.esser-energieberatung.de/mcp
-```
-
-Ergebnis muss **401** sein (ohne Schlüssel kein Zutritt). Bei jedem anderen Ergebnis
-`docker compose down` ausführen und erst den Fehler klären.
-
-## 7. In Claude eintragen
-Claude → Connectors → eigenen Connector (Web) hinzufügen:
+### 4. In Claude eintragen
+`./setup.sh schluessel` zeigt den Schlüssel. In Claude → Connectors → eigenen Connector
+(Web) hinzufügen:
 
 - Name: `Claude Office Mail`
 - URL: `https://office.esser-energieberatung.de/mcp`
 - Anmeldung: API-Schlüssel oder Request-Header
-- Header `Authorization`, Wert `Bearer <Schlüssel>`
+- Header `Authorization`, Wert: die komplette Ausgabe, beginnend mit `Bearer`
 
-Den Schlüssel zeigt `grep OFFICE_TOKEN .env`. Nur in dieses Feld kopieren.
+Danach in den Werkzeug-Rechten des Connectors `send_email` und `forward_email` auf
+„immer fragen“ stellen. Das ist die zweite Sicherung
+für „Senden nur nach Freigabe“.
 
-## 8. Weitere Konten (erst nach erfolgreichem Test)
+### 5. Weitere Postfächer
+| Befehl | Vorher nötig |
+|---|---|
+| `./setup.sh konto privat` | Gmail: 2-Faktor an, App-Passwort: https://myaccount.google.com/apppasswords |
+| `./setup.sh konto immobilien` | wie oben, im anderen Google-Konto |
+| `./setup.sh konto gmx` | GMX: POP3/IMAP-Zugriff erlauben, bei 2-Faktor eigenes App-Passwort |
 
-**Gmail (beide):** 2-Faktor einschalten, dann ein App-Passwort erstellen:
-https://myaccount.google.com/apppasswords
-
-```bash
-docker compose run --rm cli account add privat \
-  --email ADRESSE --full-name "NAME" --imap-host imap.gmail.com
-docker compose run --rm cli account add immobilien \
-  --email ADRESSE --full-name "NAME" --imap-host imap.gmail.com
-```
-
-**GMX:** In den Einstellungen unter „POP3/IMAP Abruf“ den Zugriff erlauben. Bei aktiver
-2-Faktor-Anmeldung ein anwendungsspezifisches Passwort erstellen.
+## Teil 2: Anhänge aus OneDrive
+Die Brücke holt jede Minute Kopien aus `Claude Office/Versand`. Sie bekommt nur
+Leserechte und kann in OneDrive nichts ändern oder löschen.
 
 ```bash
-docker compose run --rm cli account add gmx \
-  --email ADRESSE --full-name "NAME" --imap-host imap.gmx.net
+docker compose run --rm -it --entrypoint rclone onedrive config
 ```
+- `n` (neu), Name `onedrive`, Typ `onedrive`, client_id und secret leer lassen
+- Region `global`
+- Advanced config: `y`. Bei `access_scopes` die Auswahl **Read only** nehmen, sonst Enter
+- Auto config: `n`. Den angezeigten Befehl `rclone authorize …` am eigenen PC ausführen
+  (rclone gibt es auf https://rclone.org/downloads/), anmelden, Ergebnis zurückkopieren
+- `OneDrive Personal or Business` wählen und bestätigen
 
-Jedes Konto prüfen: `docker compose run --rm cli account test <name> incoming`
+```bash
+docker compose --profile onedrive up -d
+docker compose logs --tail 20 onedrive
+```
 
 ## Notfall
-- Zugang sofort sperren: `docker compose down`
-- Schlüssel tauschen: `sed`-Befehl aus Schritt 3, dann `docker compose up -d`,
-  danach den neuen Schlüssel in Claude eintragen
-- Einzelnes Konto sperren: `docker compose run --rm cli account disable <name>`
+- Alles sofort sperren: `docker compose --profile onedrive down`
+- Schlüssel tauschen: `rm .env && ./setup.sh`, dann den neuen Schlüssel in Claude eintragen
+- Postfach sperren: `./setup.sh sperren <name>`

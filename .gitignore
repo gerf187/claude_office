@@ -3,7 +3,8 @@
 .env.*
 !.env.example
 data/
+versand/
+rclone/
 *.sqlite3*
 *.key
 *.pem
-rclone.conf

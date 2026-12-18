@@ -17,6 +17,7 @@ x-mail: &mail
     MCP_ALLOWED_ORIGINS: https://${OFFICE_DOMAIN}
   volumes:
     - ./data:/config
+    - ./versand:/versand:ro
   networks:
     - intern
   cap_drop:
@@ -56,6 +57,29 @@ services:
       - traefik.http.routers.claude-office.entrypoints=websecure
       - traefik.http.routers.claude-office.tls.certresolver=letsencrypt
       - traefik.http.services.claude-office.loadbalancer.server.port=8080
+
+  # OneDrive-Bruecke, Schritt 2: docker compose --profile onedrive up -d
+  # Holt nur Kopien aus "Claude Office/Versand" ab, aendert in OneDrive nichts.
+  onedrive:
+    image: rclone/rclone:1.71.0
+    profiles: ["onedrive"]
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      RCLONE_CONFIG: /rclone/rclone.conf
+      XDG_CACHE_HOME: /tmp
+    volumes:
+      - ./rclone:/rclone
+      - ./versand:/versand
+    networks:
+      - intern
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - while true; do rclone sync "onedrive:Claude Office/Versand" /versand; sleep 60; done
 
 networks:
   intern:
