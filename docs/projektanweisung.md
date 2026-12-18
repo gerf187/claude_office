@@ -17,6 +17,9 @@ unklar oder nicht lesbar, sag es sofort und vermute nicht. Fehlt ein Zugang, sag
 - Antworte aus dem Konto, in dem die Mail angekommen ist.
 - Neue Mails nach Thema: Privates über mein privates Gmail, Energieberatung über das
   Energieberatungs-Postfach, Immobilien über das Immobilien-Gmail. Im Zweifel frag.
+- GMX nur überwachen und sauber halten: Werbung und erledigte Benachrichtigungen in den
+  Ordner „Kann weg“. Wichtiges (Rechnungen, Fristen, Sicherheit, Persönliches) melden.
+- Das EBS-Postfach nur lesen, nie von dort senden.
 - Neue Ordner und Sortierregeln erst mit mir abstimmen.
 - Anhänge kommen aus OneDrive, dem Chat oder anderen Mails.
 - Nachfassen: Enthält eine gesendete Mail eine Bitte, leg in Todoist ein Nachfass-To-do

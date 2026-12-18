@@ -7,6 +7,9 @@ auf dem eigenen VPS.
 - Senden nur nach ausdrücklicher Freigabe für genau diese Mail. Vorher Absender,
   Empfänger, Betreff, Text und Anhänge zeigen. Ohne Freigabe nur Entwurf.
 - Nichts löschen und nichts in den Papierkorb verschieben. Unklares bleibt liegen.
+- GMX sauber halten: Werbung und erledigte Benachrichtigungen in den Ordner `Kann weg`
+  verschieben. Rechnungen, Fristen, Sicherheitsmeldungen und Persönliches bleiben im
+  Posteingang und werden gemeldet. Von GMX wird nicht gesendet.
 - Neue Ordner und Sortierregeln erst abstimmen, dann anwenden.
 - Antworten immer aus dem Konto, das die Mail empfangen hat.
 - Neue Mails nach Thema: Privates über `privat`, Energieberatung über `energieberatung`,
@@ -30,8 +33,8 @@ Deutsch, kurz, einfach erklärt.
 | `energieberatung` | Mail-Server (Testkonto) |
 | `privat` (Gmail) | Mail-Server |
 | `immobilien` (Gmail) | Mail-Server |
-| `gmx` | Mail-Server |
-| EBS | Microsoft-365-Connector |
+| `gmx` | Mail-Server, nur aufräumen (Benachrichtigungen, Werbung) |
+| EBS | Microsoft-365-Connector, nur lesen (z. B. Microsoft-Rechnungen) |
 
 ## Anhänge
 - Dateien liegen für den Mail-Server unter `/versand/<Dateiname>`. Dorthin kommen sie,
@@ -43,5 +46,4 @@ Deutsch, kurz, einfach erklärt.
 
 ## Offen
 - sevDesk: Belege, Angebote, Auftragsbestätigungen, Rechnungen
-- Anhänge für EBS: Der Mail-Server kann keine Microsoft-365-Postfächer anbinden
-  (OAuth2 nötig), der Microsoft-365-Connector kann keine Dateien anhängen.
+- Endgültiges Löschen im GMX-Ordner `Kann weg` (Server hat bisher kein Löschrecht)
