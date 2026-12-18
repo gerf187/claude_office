@@ -5,13 +5,25 @@
 
 # Laesst nur Anfragen mit dem richtigen Schluessel zum Mail-Server durch.
 :8080 {
-	@erlaubt {
+	@mail {
 		path /mcp
 		header Authorization "Bearer {$OFFICE_TOKEN}"
 	}
 
-	handle @erlaubt {
+	handle @mail {
 		reverse_proxy mail:9557 {
+			flush_interval -1
+			header_up -Authorization
+		}
+	}
+
+	@sevdesk {
+		path /sevdesk
+		header Authorization "Bearer {$OFFICE_TOKEN}"
+	}
+
+	handle @sevdesk {
+		reverse_proxy sevdesk:9558 {
 			flush_interval -1
 			header_up -Authorization
 		}

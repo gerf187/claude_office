@@ -1,0 +1,7 @@
+{
+  "name": "claude-office-sevdesk",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "dependencies": { "@altipard/sevdesk-mcp": "0.5.0" }
+}

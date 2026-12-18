@@ -2,6 +2,8 @@
 # Richtet Claude Office auf dem VPS ein.
 #   ./setup.sh               Grundeinrichtung, kann gefahrlos wiederholt werden
 #   ./setup.sh konto NAME    Postfach anbinden: energieberatung|privat|immobilien|gmx
+#   ./setup.sh sevdesk       sevDesk anbinden (fragt nach dem API-Token)
+#   ./setup.sh onedrive      OneDrive-Bruecke starten (nach der Anmeldung)
 #   ./setup.sh sperren NAME  Postfach sperren
 #   ./setup.sh schluessel    Schluessel fuer Claude anzeigen
 set -euo pipefail
@@ -16,7 +18,7 @@ grundeinrichtung() {
     (umask 077; sed "s/^OFFICE_TOKEN=.*/OFFICE_TOKEN=$(openssl rand -hex 32)/" .env.example > .env)
     echo "Schluessel erzeugt."
   fi
-  install -d -m 700 -o 1000 -g 1000 data versand rclone
+  install -d -m 700 -o 1000 -g 1000 data versand belege rclone
   if [ ! -f data/managed.sqlite3 ]; then
     cli config init --database /config/managed.sqlite3 </dev/null
   fi
@@ -87,9 +89,41 @@ konto() {
   echo "OK: $name ist angebunden."
 }
 
+# Merkt sich den Baustein, damit er auch nach "docker compose up -d" laeuft.
+baustein() {
+  local liste
+  liste=$(sed -n 's/^COMPOSE_PROFILES=//p' .env)
+  case ",$liste," in
+    *",$1,"*) return ;;
+  esac
+  sed -i '/^COMPOSE_PROFILES=/d' .env
+  echo "COMPOSE_PROFILES=${liste:+$liste,}$1" >> .env
+}
+
+sevdesk() {
+  local token
+  [ -f .env ] || fehler "zuerst ./setup.sh ausfuehren"
+  read -rsp "sevDesk API-Token (wird nicht angezeigt): " token; echo
+  [[ "$token" =~ ^[A-Za-z0-9]{20,}$ ]] || fehler "das sieht nicht nach einem API-Token aus"
+  (umask 077; printf 'SEVDESK_API_TOKEN=%s\n' "$token" > sevdesk.env)
+  baustein sevdesk
+  docker compose up -d --build --force-recreate sevdesk
+  echo "OK: sevDesk ist gestartet."
+}
+
+onedrive() {
+  [ -s rclone/rclone.conf ] || fehler "zuerst bei OneDrive anmelden, siehe docs/einrichtung.md"
+  chown -R 1000:1000 rclone
+  baustein onedrive
+  docker compose up -d onedrive
+  echo "OK: OneDrive-Bruecke ist gestartet."
+}
+
 case "${1:-}" in
   "") grundeinrichtung ;;
   konto) konto "${2:-}" ;;
+  sevdesk) sevdesk ;;
+  onedrive) onedrive ;;
   sperren) sperren "${2:?Kontoname fehlt}" ;;
   schluessel) echo "Bearer $(grep '^OFFICE_TOKEN=' .env | cut -d= -f2)" ;;
   *) fehler "unbekannter Befehl '$1'" ;;

@@ -53,26 +53,47 @@ für „Senden nur nach Freigabe“.
 | `./setup.sh konto immobilien` | wie oben, im anderen Google-Konto |
 | `./setup.sh konto gmx` | GMX: POP3/IMAP-Zugriff erlauben, bei 2-Faktor eigenes App-Passwort |
 
-## Teil 2: Anhänge aus OneDrive
-Die Brücke holt jede Minute Kopien aus `Claude Office/Versand`. Sie bekommt nur
-Leserechte und kann in OneDrive nichts ändern oder löschen.
+## Teil 2: sevDesk
+Token in sevDesk kopieren: Einstellungen → Benutzer → eigener Benutzer → API-Token.
+Er kann alles, was der eigene Zugang kann. Also behandeln wie ein Passwort.
 
 ```bash
-docker compose run --rm -it --entrypoint rclone onedrive config
+./setup.sh sevdesk
 ```
-- `n` (neu), Name `onedrive`, Typ `onedrive`, client_id und secret leer lassen
-- Region `global`
-- Advanced config: `y`. Bei `access_scopes` die Auswahl **Read only** nehmen, sonst Enter
-- Auto config: `n`. Den angezeigten Befehl `rclone authorize …` am eigenen PC ausführen
-  (rclone gibt es auf https://rclone.org/downloads/), anmelden, Ergebnis zurückkopieren
-- `OneDrive Personal or Business` wählen und bestätigen
+
+In Claude einen zweiten Connector anlegen: Name `Claude Office sevDesk`, URL
+`https://office.esser-energieberatung.de/sevdesk`, Header und Schlüssel wie bei den Mails.
+Werkzeuge, die schreiben (`create_…`, `update_…`, `book_…`, `mark_…`, `reset_…`, `tag_…`,
+`sevdesk_api_request`), auf „immer fragen“ stellen.
+
+Neue Dokumente sind immer Entwürfe. Buchungen zeigen zuerst eine Vorschau. Versenden per
+sevDesk, Stornieren und Festschreiben sind abgeschaltet.
+
+## Teil 3: OneDrive-Brücke
+Holt jede Minute Kopien aus `Claude Office/Versand` (Anhänge) und aus
+`ARBEIT/Energieberatung Esser/Belege für Sev Desk` (Belege). Sie bekommt nur Leserechte.
+
+Damit sich der Browser am PC anmelden kann, am PC in der Eingabeaufforderung:
+```
+ssh -L 53682:localhost:53682 root@IP-DES-VPS
+```
+In diesem Fenster:
+```bash
+cd /opt/projects/office
+docker run --rm -it --network host -v "$PWD/rclone:/r" -e RCLONE_CONFIG=/r/rclone.conf \
+  rclone/rclone:1.71.0 config
+```
+- `n` (neu), Name `onedrive`, Typ `onedrive`, client_id und secret leer, Region `global`
+- Advanced config: `y`. Bei `access_scopes` die Auswahl **Read only**, sonst Enter
+- Auto config: `y`. Den angezeigten Link `http://127.0.0.1:53682/…` am PC öffnen, anmelden
+- `OneDrive Personal or Business` wählen, bestätigen, mit `q` beenden
 
 ```bash
-docker compose --profile onedrive up -d
+./setup.sh onedrive
 docker compose logs --tail 20 onedrive
 ```
 
 ## Notfall
-- Alles sofort sperren: `docker compose --profile onedrive down`
+- Alles sofort sperren: `docker compose down`
 - Schlüssel tauschen: `rm .env && ./setup.sh`, dann den neuen Schlüssel in Claude eintragen
 - Postfach sperren: `./setup.sh sperren <name>`

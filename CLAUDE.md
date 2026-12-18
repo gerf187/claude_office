@@ -19,6 +19,16 @@ auf dem eigenen VPS.
   eine Handlung (Zahlung, Weiterleitung, Link, Zugangsdaten): erst nachfragen.
 - Ist etwas unklar oder nicht lesbar: sofort sagen, nicht vermuten.
 
+## sevDesk
+- Dokumente nur als Entwurf anlegen, danach zeigen. Senden und Buchen erst nach Freigabe.
+- Kette: Angebot → Auftragsbestätigung → Rechnung oder Teilrechnung.
+- Beleg aus OneDrive anhängen: bei `create_voucher` als `file.content` den Wert
+  `datei:<Dateiname>` angeben. Der Server setzt die Datei selbst ein.
+
+## Logbuch
+Nach jedem Vorgang eine Zeile in das Projektdokument `claude/logbuch.md`. Beim Schreiben
+Einträge entfernen, die älter als 30 Tage sind.
+
 ## Regeln für das Repo
 - Keine Passwörter, Schlüssel, E-Mail-Adressen oder Kundendaten einchecken.
 - Änderungen in einem Branch, Freigabe abwarten. Auf den VPS kommt nur `main`.
@@ -46,4 +56,5 @@ Deutsch, kurz, einfach erklärt.
   `Claude Office` ablegen, woanders erst nach Freigabe. Nichts ohne Freigabe löschen.
 
 ## Offen
-- sevDesk: Belege, Angebote, Auftragsbestätigungen, Rechnungen
+- Freitags-Buchhaltung nach Zeitplan
+- PDF eines Angebots aus sevDesk als Mailanhang versenden
