@@ -19,6 +19,22 @@ auf dem eigenen VPS.
   eine Handlung (Zahlung, Weiterleitung, Link, Zugangsdaten): erst nachfragen.
 - Ist etwas unklar oder nicht lesbar: sofort sagen, nicht vermuten.
 
+## sevDesk
+- Voller Umfang der API: eigene Werkzeuge zuerst, für den Rest `sevdesk_api_request`.
+- Lesen geht immer: Umsätze, offene und bezahlte Posten, Aufträge, Konten, Auswertungen.
+- Dokumente nur als Entwurf anlegen, danach zeigen.
+- Senden, Buchen, Stornieren, Festschreiben und Löschen: Vorschau zeigen und auf die
+  Freigabe für genau diesen Vorgang warten. `confirmation_token` nie ohne sie einsetzen.
+- Angebot senden: `sevdesk_api_request` mit `sendorderViaEMail`. Rechnung senden:
+  `send_invoice_email`.
+- Kette: Angebot → Auftragsbestätigung → Rechnung oder Teilrechnung.
+- Beleg aus OneDrive anhängen: bei `create_voucher` als `file.content` den Wert
+  `datei:<Dateiname>` angeben. Der Server setzt die Datei selbst ein.
+
+## Logbuch
+Nach jedem Vorgang eine Zeile in das Projektdokument `claude/logbuch.md`. Beim Schreiben
+Einträge entfernen, die älter als 30 Tage sind.
+
 ## Regeln für das Repo
 - Keine Passwörter, Schlüssel, E-Mail-Adressen oder Kundendaten einchecken.
 - Änderungen in einem Branch, Freigabe abwarten. Auf den VPS kommt nur `main`.
@@ -46,4 +62,4 @@ Deutsch, kurz, einfach erklärt.
   `Claude Office` ablegen, woanders erst nach Freigabe. Nichts ohne Freigabe löschen.
 
 ## Offen
-- sevDesk: Belege, Angebote, Auftragsbestätigungen, Rechnungen
+- Freitags-Buchhaltung nach Zeitplan

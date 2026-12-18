@@ -58,8 +58,28 @@ services:
       - traefik.http.routers.claude-office.tls.certresolver=letsencrypt
       - traefik.http.services.claude-office.loadbalancer.server.port=8080
 
-  # OneDrive-Bruecke, Schritt 2: docker compose --profile onedrive up -d
-  # Holt nur Kopien aus "Claude Office/Versand" ab, aendert in OneDrive nichts.
+  # Start ueber: ./setup.sh sevdesk
+  # Hat keine eigene Anmeldung: nie "ports:" ergaenzen, nie ins Netz "edge".
+  sevdesk:
+    build: ./sevdesk
+    profiles: ["sevdesk"]
+    restart: unless-stopped
+    environment:
+      SEVDESK_MODE: full
+      SEVDESK_ENABLE_TOOLS: send_invoice_email,cancel_invoice,enshrine_document
+    env_file:
+      - path: sevdesk.env
+        required: false
+    volumes:
+      - ./belege:/belege:ro
+    networks:
+      - intern
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  # OneDrive-Bruecke: holt nur Kopien ab, aendert in OneDrive nichts.
   onedrive:
     image: rclone/rclone:1.71.0
     profiles: ["onedrive"]
@@ -71,6 +91,7 @@ services:
     volumes:
       - ./rclone:/rclone
       - ./versand:/versand
+      - ./belege:/belege
     networks:
       - intern
     cap_drop:
@@ -79,7 +100,12 @@ services:
       - no-new-privileges:true
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - while true; do rclone sync "onedrive:Claude Office/Versand" /versand; sleep 60; done
+      - |
+        while true; do
+          rclone sync "onedrive:Claude Office/Versand" /versand
+          rclone sync "onedrive:ARBEIT/Energieberatung Esser/Belege für Sev Desk" /belege --max-depth 1
+          sleep 60
+        done
 
 networks:
   intern:

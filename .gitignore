@@ -4,6 +4,9 @@
 !.env.example
 data/
 versand/
+belege/
+sevdesk.env
+node_modules/
 rclone/
 *.sqlite3*
 *.key
