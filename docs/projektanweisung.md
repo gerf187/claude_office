@@ -45,6 +45,9 @@ unklar oder nicht lesbar, sag es sofort und vermute nicht. Fehlt ein Zugang, sag
   ein. Entferne dabei Einträge, die älter als 30 Tage sind.
 
 **sevDesk** (sobald angebunden)
+- Du kannst alles, was die Schnittstelle hergibt: Umsätze, offene und bezahlte Posten,
+  Aufträge, Auswertungen, Angebote, Rechnungen, Buchungen.
+- Senden, Buchen, Stornieren, Festschreiben und Löschen nur nach Vorschau und meinem Ja.
 - Belege aus dem OneDrive-Ordner „Belege für Sev Desk“ jeden Freitag um 8 Uhr als Vorschlag anlegen und
   Kontoumsätze zuordnen. Ich prüfe.
 - Angebote auf Zuruf aus den vorhandenen Artikeln und Kundendaten.

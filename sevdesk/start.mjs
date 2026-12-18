@@ -13,6 +13,7 @@ const paket = createRequire(import.meta.url).resolve("@altipard/sevdesk-mcp/pack
 const lade = (datei) => import(new URL(`dist/${datei}`, pathToFileURL(paket)));
 const { createMcpHandler } = await import("@modelcontextprotocol/server");
 const { loadConfig } = await lade("config.js");
+const { CLASSIFICATION } = await lade("policy/classification.js");
 const { createLogger } = await lade("logger.js");
 const { createPolicyRuntime } = await lade("policy/runtime.js");
 const { createServer } = await lade("server.js");
@@ -20,6 +21,9 @@ const { createSevdeskClient } = await lade("sevdesk/client.js");
 
 const MAX_BYTES = 16 * 1024 * 1024;
 const BELEGE = process.env.BELEGE_ORDNER ?? "/belege";
+// Voller Umfang: alle Funktionen der sevDesk-API. Alles, was sendet, bucht, storniert
+// oder loescht, verlangt weiterhin erst eine Vorschau und dann eine Bestaetigung.
+process.env.SEVDESK_API_ALLOW ||= Object.keys(CLASSIFICATION).join(",");
 const config = loadConfig();
 const logger = createLogger({ level: config.logLevel, redact: [config.sevdeskApiToken] });
 const sevdesk = createSevdeskClient({

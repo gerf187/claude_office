@@ -65,7 +65,8 @@ services:
     profiles: ["sevdesk"]
     restart: unless-stopped
     environment:
-      SEVDESK_MODE: write
+      SEVDESK_MODE: full
+      SEVDESK_ENABLE_TOOLS: send_invoice_email,cancel_invoice,enshrine_document
     env_file:
       - path: sevdesk.env
         required: false

@@ -20,7 +20,13 @@ auf dem eigenen VPS.
 - Ist etwas unklar oder nicht lesbar: sofort sagen, nicht vermuten.
 
 ## sevDesk
-- Dokumente nur als Entwurf anlegen, danach zeigen. Senden und Buchen erst nach Freigabe.
+- Voller Umfang der API: eigene Werkzeuge zuerst, für den Rest `sevdesk_api_request`.
+- Lesen geht immer: Umsätze, offene und bezahlte Posten, Aufträge, Konten, Auswertungen.
+- Dokumente nur als Entwurf anlegen, danach zeigen.
+- Senden, Buchen, Stornieren, Festschreiben und Löschen: Vorschau zeigen und auf die
+  Freigabe für genau diesen Vorgang warten. `confirmation_token` nie ohne sie einsetzen.
+- Angebot senden: `sevdesk_api_request` mit `sendorderViaEMail`. Rechnung senden:
+  `send_invoice_email`.
 - Kette: Angebot → Auftragsbestätigung → Rechnung oder Teilrechnung.
 - Beleg aus OneDrive anhängen: bei `create_voucher` als `file.content` den Wert
   `datei:<Dateiname>` angeben. Der Server setzt die Datei selbst ein.
@@ -57,4 +63,3 @@ Deutsch, kurz, einfach erklärt.
 
 ## Offen
 - Freitags-Buchhaltung nach Zeitplan
-- PDF eines Angebots aus sevDesk als Mailanhang versenden

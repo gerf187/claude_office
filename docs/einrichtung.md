@@ -63,11 +63,13 @@ Er kann alles, was der eigene Zugang kann. Also behandeln wie ein Passwort.
 
 In Claude einen zweiten Connector anlegen: Name `Claude Office sevDesk`, URL
 `https://office.esser-energieberatung.de/sevdesk`, Header und Schlüssel wie bei den Mails.
-Werkzeuge, die schreiben (`create_…`, `update_…`, `book_…`, `mark_…`, `reset_…`, `tag_…`,
-`sevdesk_api_request`), auf „immer fragen“ stellen.
+Alle Werkzeuge, die etwas ändern (`create_…`, `update_…`, `book_…`, `mark_…`, `reset_…`,
+`tag_…`, `send_…`, `cancel_…`, `enshrine_…`, `sevdesk_api_request`), auf „immer fragen“
+stellen. Wichtig, denn freigeschaltet ist der volle Umfang der sevDesk-Schnittstelle,
+auch Versenden, Stornieren, Festschreiben und Löschen.
 
-Neue Dokumente sind immer Entwürfe. Buchungen zeigen zuerst eine Vorschau. Versenden per
-sevDesk, Stornieren und Festschreiben sind abgeschaltet.
+Neue Dokumente sind Entwürfe. Senden, Buchen, Stornieren und Löschen zeigen zuerst eine
+Vorschau und laufen erst nach einer Bestätigung.
 
 ## Teil 3: OneDrive-Brücke
 Holt jede Minute Kopien aus `Claude Office/Versand` (Anhänge) und aus
